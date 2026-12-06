@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title><%= title %></title>
+  </head>
+  <body>
+    <%- include("partials/nav") %>
+    <h1>Log in</h1>
+    <% if (error) { %><p style="color: red;"><%= error %></p><% } %>
+    <form method="POST" action="/log-in">
+      <label>Username <input name="username" required /></label><br />
+      <label>Password <input name="password" type="password" required /></label><br />
+      <button>Log in</button>
+    </form>
+  </body>
+</html>

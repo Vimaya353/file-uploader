@@ -1,21 +1,58 @@
 require("dotenv").config();
 const path = require("node:path");
 const express = require("express");
+const session = require("express-session");
+const { PrismaSessionStore } = require("@quixo3/prisma-session-store");
+const prisma = require("./lib/prisma");
+const passport = require("./lib/passport");
+const { ensureAuth } = require("./middleware/auth");
+const authRoutes = require("./routes/auth");
 
 const app = express();
 
-// View engine
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "..", "views"));
 
-// Middleware
 app.use(express.static(path.join(__dirname, "..", "public")));
-app.use(express.urlencoded({ extended: true })); // parses HTML form data
+app.use(express.urlencoded({ extended: true }));
 
-// Routes
+// 1. Sessions (must come before passport)
+app.use(
+  session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: { maxAge: 7 * 24 * 60 * 60 * 1000 }, // 7 days
+    store: new PrismaSessionStore(prisma, {
+      checkPeriod: 2 * 60 * 1000, // clean expired sessions every 2 min
+      dbRecordIdIsSessionId: true,
+      dbRecordIdFunction: undefined,
+    }),
+  })
+);
+
+// 2. Passport (must come after session)
+app.use(passport.initialize());
+app.use(passport.session());
+
+// 3. Make the logged-in user available in every EJS view
+app.use((req, res, next) => {
+  res.locals.currentUser = req.user;
+  next();
+});
+
+// 4. Routes
 app.get("/", (req, res) => {
   res.render("index", { title: "File Uploader" });
 });
 
+app.get("/dashboard", ensureAuth, (req, res) => {
+  res.render("dashboard", { title: "Dashboard" });
+});
+
+app.use("/", authRoutes);
+
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+app.listen(PORT, () =>
+  console.log(`Server running on http://localhost:${PORT}`)
+);
