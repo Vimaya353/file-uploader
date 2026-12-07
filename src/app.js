@@ -7,6 +7,7 @@ const prisma = require("./lib/prisma");
 const passport = require("./lib/passport");
 const { ensureAuth } = require("./middleware/auth");
 const authRoutes = require("./routes/auth");
+const fileRoutes = require("./routes/files");
 
 const app = express();
 
@@ -46,11 +47,9 @@ app.get("/", (req, res) => {
   res.render("index", { title: "File Uploader" });
 });
 
-app.get("/dashboard", ensureAuth, (req, res) => {
-  res.render("dashboard", { title: "Dashboard" });
-});
 
 app.use("/", authRoutes);
+app.use("/", fileRoutes);
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () =>

@@ -18,6 +18,19 @@ model User {
   username  String   @unique
   password  String
   createdAt DateTime @default(now())
+  files     File[]
+}
+
+model File {
+  id           Int      @id @default(autoincrement())
+  originalName String
+  storedName   String   @unique
+  mimeType     String
+  size         Int
+  path         String
+  uploadedAt   DateTime @default(now())
+  userId       Int
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Session {
