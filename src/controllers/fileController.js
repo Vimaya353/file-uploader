@@ -1,6 +1,7 @@
+const { Readable } = require("node:stream");
+const { pipeline } = require("node:stream/promises");
 const prisma = require("../lib/prisma");
-const fs = require("node:fs/promises");
-const path = require("node:path");
+const { uploadBuffer, deleteAsset } = require("../lib/cloudinary");
 
 
 // Helper: load a file only if it belongs to the logged-in user
@@ -28,11 +29,13 @@ exports.getDownload = async (req, res, next) => {
     const file = await findOwnedFile(req.params.id, req.user.id);
     if (!file) return res.status(404).send("File not found.");
 
-    res.download(path.resolve(file.path), file.originalName, (err) => {
-      if (err && !res.headersSent) {
-        res.status(404).send("File is missing from storage.");
-      }
-    });
+    const upstream = await fetch(file.url);
+    if (!upstream.ok) {
+      return res.status(502).send("Could not retrieve the file from storage.");
+    }
+
+    res.attachment(file.originalName); // sets Content-Disposition with the original name
+    await pipeline(Readable.fromWeb(upstream.body), res);
   } catch (err) {
     next(err);
   }
@@ -44,7 +47,7 @@ exports.postDeleteFile = async (req, res, next) => {
     if (!file) return res.status(404).send("File not found.");
 
     await prisma.file.delete({ where: { id: file.id } });
-    await fs.unlink(file.path).catch(() => {});
+    await deleteAsset(file.publicId, file.resourceType).catch(() => {});
 
     res.redirect(file.folderId ? `/folders/${file.folderId}` : "/dashboard");
   } catch (err) {
@@ -77,7 +80,7 @@ exports.postUpload = async (req, res, next) => {
       return res.status(400).send("No file uploaded.");
     }
 
-    // Optional folder: must exist AND belong to this user
+    // Validate the folder BEFORE uploading, so we never create orphan uploads
     let folderId = null;
     if (req.body.folderId) {
       const id = parseInt(req.body.folderId, 10);
@@ -88,17 +91,29 @@ exports.postUpload = async (req, res, next) => {
       folderId = folder.id;
     }
 
-    await prisma.file.create({
-      data: {
-        originalName: req.file.originalname,
-        storedName: req.file.filename,
-        mimeType: req.file.mimetype,
-        size: req.file.size,
-        path: req.file.path,
-        userId: req.user.id,
-        folderId,
-      },
+    const result = await uploadBuffer(req.file.buffer, {
+      folder: `file-uploader/user-${req.user.id}`,
+      resource_type: "auto",
     });
+
+    try {
+      await prisma.file.create({
+        data: {
+          originalName: req.file.originalname,
+          mimeType: req.file.mimetype,
+          size: req.file.size,
+          url: result.secure_url,
+          publicId: result.public_id,
+          resourceType: result.resource_type,
+          userId: req.user.id,
+          folderId,
+        },
+      });
+    } catch (dbErr) {
+      // DB failed: don't leave an orphan in the cloud
+      await deleteAsset(result.public_id, result.resource_type).catch(() => {});
+      throw dbErr;
+    }
 
     res.redirect(folderId ? `/folders/${folderId}` : "/dashboard");
   } catch (err) {

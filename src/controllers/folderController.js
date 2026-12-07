@@ -1,4 +1,4 @@
-const fs = require("node:fs/promises");
+const { deleteAsset } = require("../lib/cloudinary");
 const prisma = require("../lib/prisma");
 
 // Helper: load a folder only if it belongs to the logged-in user
@@ -75,7 +75,9 @@ exports.postDelete = async (req, res, next) => {
     await prisma.folder.delete({ where: { id: folder.id } });
 
     // Then remove the physical files; ignore ones that are already gone
-    await Promise.all(files.map((f) => fs.unlink(f.path).catch(() => {})));
+    await Promise.all(
+  files.map((f) => deleteAsset(f.publicId, f.resourceType).catch(() => {}))
+);
 
     res.redirect("/dashboard");
   } catch (err) {

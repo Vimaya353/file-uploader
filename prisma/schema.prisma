@@ -36,10 +36,11 @@ model Folder {
 model File {
   id           Int      @id @default(autoincrement())
   originalName String
-  storedName   String   @unique
   mimeType     String
   size         Int
-  path         String
+  url          String
+  publicId     String
+  resourceType String
   uploadedAt   DateTime @default(now())
   userId       Int
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
