@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title><%= title %></title>
+  </head>
+  <body>
+    <%- include("partials/nav") %>
+    <p><a href="/dashboard">&larr; Back to dashboard</a></p>
+    <h1>Folder: <%= folder.name %></h1>
+
+    <h2>Rename</h2>
+    <form method="POST" action="/folders/<%= folder.id %>/rename">
+      <input name="name" value="<%= folder.name %>" maxlength="100" required />
+      <button>Rename</button>
+    </form>
+
+    <h2>Upload to this folder</h2>
+    <form method="POST" action="/upload" enctype="multipart/form-data">
+      <input type="hidden" name="folderId" value="<%= folder.id %>" />
+      <input type="file" name="file" required />
+      <button>Upload</button>
+    </form>
+
+    <h2>Files</h2>
+    <% if (files.length === 0) { %>
+      <p>This folder is empty.</p>
+    <% } else { %>
+      <ul>
+        <% files.forEach((f) => { %>
+          <li><%= f.originalName %> (<%= f.size %> bytes)</li>
+        <% }) %>
+      </ul>
+    <% } %>
+
+    <h2>Delete folder</h2>
+    <form method="POST" action="/folders/<%= folder.id %>/delete"
+          onsubmit="return confirm('Delete this folder and all its files?');">
+      <button>Delete folder</button>
+    </form>
+  </body>
+</html>

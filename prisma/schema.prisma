@@ -19,6 +19,18 @@ model User {
   password  String
   createdAt DateTime @default(now())
   files     File[]
+  folders   Folder[]
+}
+
+model Folder {
+  id        Int      @id @default(autoincrement())
+  name      String
+  createdAt DateTime @default(now())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  files     File[]
+
+  @@unique([userId, name])
 }
 
 model File {
@@ -31,6 +43,8 @@ model File {
   uploadedAt   DateTime @default(now())
   userId       Int
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  folderId     Int?
+  folder       Folder?  @relation(fields: [folderId], references: [id], onDelete: Cascade)
 }
 
 model Session {
