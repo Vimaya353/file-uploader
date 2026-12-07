@@ -1,12 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <title><%= title %></title>
-  </head>
+  <head><%- include("partials/head") %></head>
   <body>
     <%- include("partials/nav") %>
-    <h1>Welcome to <%= title %></h1>
-    <p>Store and organize your files.</p>
+    <main class="container">
+      <section class="hero">
+        <h1>Store and organize your files</h1>
+        <p>Create folders, upload files, and keep everything in one place.</p>
+        <% if (currentUser) { %>
+          <a class="btn" href="/dashboard">Go to dashboard</a>
+        <% } else { %>
+          <a class="btn" href="/sign-up">Get started</a>
+          <a class="btn btn-ghost" href="/log-in">Log in</a>
+        <% } %>
+      </section>
+    </main>
   </body>
 </html>

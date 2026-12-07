@@ -1,45 +1,57 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <title><%= title %></title>
-  </head>
+  <head><%- include("partials/head") %></head>
   <body>
     <%- include("partials/nav") %>
-    <h1>Dashboard</h1>
+    <main class="container">
+      <h1>Dashboard</h1>
 
-    <h2>New folder</h2>
-    <form method="POST" action="/folders">
-      <input name="name" placeholder="Folder name" maxlength="100" required />
-      <button>Create</button>
-    </form>
+      <div class="grid-2">
+        <div class="card">
+          <h2>New folder</h2>
+          <form method="POST" action="/folders" class="form-row">
+            <input type="text" name="name" placeholder="Folder name" maxlength="100" required />
+            <button class="btn">Create</button>
+          </form>
+        </div>
 
-    <h2>Your folders</h2>
-    <% if (folders.length === 0) { %>
-      <p>No folders yet.</p>
-    <% } else { %>
-      <ul>
-        <% folders.forEach((f) => { %>
-          <li><a href="/folders/<%= f.id %>"><%= f.name %></a></li>
-        <% }) %>
-      </ul>
-    <% } %>
+        <div class="card">
+          <h2>Upload a file</h2>
+          <form method="POST" action="/upload" enctype="multipart/form-data" class="form-row">
+            <input type="file" name="file" required />
+            <button class="btn">Upload</button>
+          </form>
+        </div>
+      </div>
 
-    <h2>Upload a file</h2>
-    <form method="POST" action="/upload" enctype="multipart/form-data">
-      <input type="file" name="file" required />
-      <button>Upload</button>
-    </form>
+      <section class="section">
+        <h2>Your folders</h2>
+        <% if (folders.length === 0) { %>
+          <div class="empty">No folders yet. Create one above.</div>
+        <% } else { %>
+          <ul class="folder-grid">
+            <% folders.forEach((f) => { %>
+              <li><a href="/folders/<%= f.id %>">📁 <%= f.name %></a></li>
+            <% }) %>
+          </ul>
+        <% } %>
+      </section>
 
-    <h2>Files (no folder)</h2>
-    <% if (files.length === 0) { %>
-      <p>No files yet.</p>
-    <% } else { %>
-      <ul>
-        <% files.forEach((f) => { %>
-          <li><%= f.originalName %> (<%= f.size %> bytes)</li>
-        <% }) %>
-      </ul>
-    <% } %>
+      <section class="section">
+        <h2>Files</h2>
+        <% if (files.length === 0) { %>
+          <div class="empty">No files yet.</div>
+        <% } else { %>
+          <ul class="file-list">
+            <% files.forEach((f) => { %>
+              <li>
+                <span class="file-name">📄 <%= f.originalName %></span>
+                <span class="muted"><%= formatSize(f.size) %></span>
+              </li>
+            <% }) %>
+          </ul>
+        <% } %>
+      </section>
+    </main>
   </body>
 </html>

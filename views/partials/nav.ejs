@@ -1,11 +1,15 @@
-<nav>
-  <a href="/">Home</a>
-  <% if (currentUser) { %>
-    <a href="/dashboard">Dashboard</a>
-    <span>Hello, <%= currentUser.username %></span>
-    <a href="/log-out">Log out</a>
-  <% } else { %>
-    <a href="/sign-up">Sign up</a>
-    <a href="/log-in">Log in</a>
-  <% } %>
-</nav>
+<header class="site-header">
+  <div class="container nav">
+    <a class="brand" href="/">📁 File Uploader</a>
+    <nav class="nav-links">
+      <% if (currentUser) { %>
+        <a href="/dashboard">Dashboard</a>
+        <span class="muted"><%= currentUser.username %></span>
+        <a class="btn btn-ghost" href="/log-out">Log out</a>
+      <% } else { %>
+        <a href="/log-in">Log in</a>
+        <a class="btn" href="/sign-up">Sign up</a>
+      <% } %>
+    </nav>
+  </div>
+</header>

@@ -1,17 +1,23 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <title><%= title %></title>
-  </head>
+  <head><%- include("partials/head") %></head>
   <body>
     <%- include("partials/nav") %>
-    <h1>Log in</h1>
-    <% if (error) { %><p style="color: red;"><%= error %></p><% } %>
-    <form method="POST" action="/log-in">
-      <label>Username <input name="username" required /></label><br />
-      <label>Password <input name="password" type="password" required /></label><br />
-      <button>Log in</button>
-    </form>
+    <main class="container">
+      <div class="card auth-card">
+        <h1>Log in</h1>
+        <% if (error) { %><div class="alert"><%= error %></div><% } %>
+        <form method="POST" action="/log-in">
+          <label>Username
+            <input type="text" name="username" required />
+          </label>
+          <label>Password
+            <input type="password" name="password" required />
+          </label>
+          <button class="btn">Log in</button>
+        </form>
+        <p class="muted">No account yet? <a href="/sign-up">Sign up</a></p>
+      </div>
+    </main>
   </body>
 </html>

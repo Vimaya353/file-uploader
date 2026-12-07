@@ -1,42 +1,55 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <title><%= title %></title>
-  </head>
+  <head><%- include("partials/head") %></head>
   <body>
     <%- include("partials/nav") %>
-    <p><a href="/dashboard">&larr; Back to dashboard</a></p>
-    <h1>Folder: <%= folder.name %></h1>
+    <main class="container">
+      <p class="breadcrumb"><a href="/dashboard">&larr; Dashboard</a></p>
+      <h1>📁 <%= folder.name %></h1>
 
-    <h2>Rename</h2>
-    <form method="POST" action="/folders/<%= folder.id %>/rename">
-      <input name="name" value="<%= folder.name %>" maxlength="100" required />
-      <button>Rename</button>
-    </form>
+      <div class="grid-2">
+        <div class="card">
+          <h2>Upload to this folder</h2>
+          <form method="POST" action="/upload" enctype="multipart/form-data" class="form-row">
+            <input type="hidden" name="folderId" value="<%= folder.id %>" />
+            <input type="file" name="file" required />
+            <button class="btn">Upload</button>
+          </form>
+        </div>
 
-    <h2>Upload to this folder</h2>
-    <form method="POST" action="/upload" enctype="multipart/form-data">
-      <input type="hidden" name="folderId" value="<%= folder.id %>" />
-      <input type="file" name="file" required />
-      <button>Upload</button>
-    </form>
+        <div class="card">
+          <h2>Rename</h2>
+          <form method="POST" action="/folders/<%= folder.id %>/rename" class="form-row">
+            <input type="text" name="name" value="<%= folder.name %>" maxlength="100" required />
+            <button class="btn btn-ghost">Rename</button>
+          </form>
+        </div>
+      </div>
 
-    <h2>Files</h2>
-    <% if (files.length === 0) { %>
-      <p>This folder is empty.</p>
-    <% } else { %>
-      <ul>
-        <% files.forEach((f) => { %>
-          <li><%= f.originalName %> (<%= f.size %> bytes)</li>
-        <% }) %>
-      </ul>
-    <% } %>
+      <section class="section">
+        <h2>Files</h2>
+        <% if (files.length === 0) { %>
+          <div class="empty">This folder is empty.</div>
+        <% } else { %>
+          <ul class="file-list">
+            <% files.forEach((f) => { %>
+              <li>
+                <span class="file-name">📄 <%= f.originalName %></span>
+                <span class="muted"><%= formatSize(f.size) %></span>
+              </li>
+            <% }) %>
+          </ul>
+        <% } %>
+      </section>
 
-    <h2>Delete folder</h2>
-    <form method="POST" action="/folders/<%= folder.id %>/delete"
-          onsubmit="return confirm('Delete this folder and all its files?');">
-      <button>Delete folder</button>
-    </form>
+      <div class="card danger-zone">
+        <h2>Delete folder</h2>
+        <p class="muted">This permanently deletes the folder and every file inside it.</p>
+        <form method="POST" action="/folders/<%= folder.id %>/delete"
+              onsubmit="return confirm('Delete this folder and all its files?');">
+          <button class="btn btn-danger">Delete folder</button>
+        </form>
+      </div>
+    </main>
   </body>
 </html>
