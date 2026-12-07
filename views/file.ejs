@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head><%- include("partials/head") %></head>
+  <body>
+    <%- include("partials/nav") %>
+    <main class="container">
+      <p class="breadcrumb">
+        <% if (file.folder) { %>
+          <a href="/folders/<%= file.folder.id %>">&larr; <%= file.folder.name %></a>
+        <% } else { %>
+          <a href="/dashboard">&larr; Dashboard</a>
+        <% } %>
+      </p>
+
+      <div class="card">
+        <h1>📄 <%= file.originalName %></h1>
+
+        <dl class="details">
+          <dt>Size</dt>
+          <dd><%= formatSize(file.size) %> (<%= file.size %> bytes)</dd>
+          <dt>Type</dt>
+          <dd><%= file.mimeType %></dd>
+          <dt>Uploaded</dt>
+          <dd><%= file.uploadedAt.toLocaleString("en-GB") %></dd>
+          <dt>Location</dt>
+          <dd><%= file.folder ? file.folder.name : "No folder" %></dd>
+        </dl>
+
+        <div class="form-row">
+          <a class="btn" href="/files/<%= file.id %>/download">Download</a>
+          <form method="POST" action="/files/<%= file.id %>/delete"
+                onsubmit="return confirm('Delete this file?');">
+            <button class="btn btn-danger">Delete</button>
+          </form>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

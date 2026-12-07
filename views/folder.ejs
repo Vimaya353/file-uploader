@@ -34,7 +34,7 @@
           <ul class="file-list">
             <% files.forEach((f) => { %>
               <li>
-                <span class="file-name">📄 <%= f.originalName %></span>
+                <a class="file-name" href="/files/<%= f.id %>">📄 <%= f.originalName %></a>
                 <span class="muted"><%= formatSize(f.size) %></span>
               </li>
             <% }) %>

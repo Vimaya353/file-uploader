@@ -1,4 +1,56 @@
 const prisma = require("../lib/prisma");
+const fs = require("node:fs/promises");
+const path = require("node:path");
+
+
+// Helper: load a file only if it belongs to the logged-in user
+async function findOwnedFile(idParam, userId) {
+  const id = parseInt(idParam, 10);
+  if (!Number.isInteger(id)) return null;
+  return prisma.file.findFirst({
+    where: { id, userId },
+    include: { folder: true },
+  });
+}
+
+exports.getFile = async (req, res, next) => {
+  try {
+    const file = await findOwnedFile(req.params.id, req.user.id);
+    if (!file) return res.status(404).send("File not found.");
+    res.render("file", { title: file.originalName, file });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.getDownload = async (req, res, next) => {
+  try {
+    const file = await findOwnedFile(req.params.id, req.user.id);
+    if (!file) return res.status(404).send("File not found.");
+
+    res.download(path.resolve(file.path), file.originalName, (err) => {
+      if (err && !res.headersSent) {
+        res.status(404).send("File is missing from storage.");
+      }
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.postDeleteFile = async (req, res, next) => {
+  try {
+    const file = await findOwnedFile(req.params.id, req.user.id);
+    if (!file) return res.status(404).send("File not found.");
+
+    await prisma.file.delete({ where: { id: file.id } });
+    await fs.unlink(file.path).catch(() => {});
+
+    res.redirect(file.folderId ? `/folders/${file.folderId}` : "/dashboard");
+  } catch (err) {
+    next(err);
+  }
+};
 
 exports.getDashboard = async (req, res, next) => {
   try {
