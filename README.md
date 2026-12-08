@@ -33,7 +33,7 @@ Node.js, Express, EJS, PostgreSQL (Supabase), Prisma, Passport.js, Multer, Cloud
 ### Setup
 
 ```bash
-git clone https://github.com/<your-username>/file-uploader.git
+git clone https://github.com/Vimaya353/file-uploader.git
 cd file-uploader
 npm install
 cp .env.example .env     # on Windows: copy .env.example .env
