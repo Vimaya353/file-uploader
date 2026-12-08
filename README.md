@@ -88,13 +88,4 @@ prisma/             Schema and migrations
 - Uploads are checked for size, MIME type, and extension on the server
 - Row Level Security is enabled on the database tables
 
-## Possible improvements
 
-- Magic-number file type detection
-- CSRF protection and login rate limiting
-- Nested folders
-- File previews for images and PDFs
-
-## What I learned
-
-<Two or three sentences in your own words: sessions, relations, cloud storage, IDOR checks. Reviewers like seeing this.>
