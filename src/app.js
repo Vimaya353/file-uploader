@@ -13,6 +13,8 @@ const shareRoutes = require("./routes/share");
 
 const app = express();
 
+app.set("trust proxy", 1);
+
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "..", "views"));
 
@@ -32,7 +34,12 @@ app.use(
     secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
-    cookie: { maxAge: 7 * 24 * 60 * 60 * 1000 }, // 7 days
+    cookie: {
+  maxAge: 7 * 24 * 60 * 60 * 1000,
+  httpOnly: true,
+  sameSite: "lax",
+  secure: process.env.NODE_ENV === "production", // HTTPS only in production
+}, // 7 days
     store: new PrismaSessionStore(prisma, {
       checkPeriod: 2 * 60 * 1000, // clean expired sessions every 2 min
       dbRecordIdIsSessionId: true,

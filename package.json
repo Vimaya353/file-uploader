@@ -5,8 +5,12 @@
   "main": "index.js",
   "scripts": {
     "start": "node src/app.js",
-    "dev": "nodemon src/app.js"
+    "dev": "nodemon src/app.js",
+    "postinstall": "prisma generate"
   },
+  "engines": {
+  "node": ">=20"
+},
   "keywords": [],
   "author": "",
   "license": "ISC",
