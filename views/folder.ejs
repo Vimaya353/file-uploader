@@ -43,6 +43,33 @@
         <% } %>
       </section>
 
+    <div class="card section">
+      <h2>Share this folder</h2>
+      <p class="muted">Anyone with the link can view and download the files until it expires.</p>
+      <form method="POST" action="/folders/<%= folder.id %>/share" class="form-row">
+        <input type="text" name="duration" value="1d" placeholder="e.g. 12h, 1d, 10d"
+              pattern="\d+\s*[hdHD]" required />
+        <button class="btn">Create link</button>
+      </form>
+
+      <% if (shares.length > 0) { %>
+        <ul class="file-list" style="margin-top: 1rem;">
+          <% shares.forEach((s) => { %>
+            <li>
+              <span class="file-name">
+                <input type="text" readonly value="<%= baseUrl %>/share/<%= s.id %>"
+                      onclick="this.select()" />
+                <span class="muted">Expires <%= s.expiresAt.toLocaleString("en-GB") %></span>
+              </span>
+              <form method="POST" action="/folders/<%= folder.id %>/share/<%= s.id %>/delete">
+                <button class="btn btn-ghost">Revoke</button>
+              </form>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </div>
+
       <div class="card danger-zone">
         <h2>Delete folder</h2>
         <p class="muted">This permanently deletes the folder and every file inside it.</p>

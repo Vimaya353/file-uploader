@@ -9,6 +9,7 @@ const { ensureAuth } = require("./middleware/auth");
 const authRoutes = require("./routes/auth");
 const fileRoutes = require("./routes/files");
 const folderRoutes = require("./routes/folders");
+const shareRoutes = require("./routes/share");
 
 const app = express();
 
@@ -61,6 +62,7 @@ app.get("/", (req, res) => {
 app.use("/", authRoutes);
 app.use("/", fileRoutes);
 app.use("/folders", folderRoutes);
+app.use("/share", shareRoutes);
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () =>
