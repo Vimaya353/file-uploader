@@ -47,6 +47,8 @@ app.use(passport.session());
 // 3. Make the logged-in user available in every EJS view
 app.use((req, res, next) => {
   res.locals.currentUser = req.user;
+  res.locals.uploadError = req.session.uploadError || null;
+  delete req.session.uploadError; // show it only once
   next();
 });
 
